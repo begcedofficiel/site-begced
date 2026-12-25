@@ -571,7 +571,7 @@ function exposureHtml(b, P) {
   return '<p style="margin:0 0 6px">Bassin pilote <b>' + b.nom + '</b> · <span class="pill v' + niv + '">Vigilance ' + NOMS[niv].toLowerCase() + '</span></p>' +
     '<dl><dt>Bâtiments cartographiés</dt><dd>' + nf(b.bat) + '</dd>' +
     '<dt>Bâtiments potentiellement touchés par l\'eau (modèle)</dt><dd>' + nf(v[1]) + '</dd>' +
-    '<dt>Bâtiments sur versants à ravines (modèle)</dt><dd>' + (P >= SEUIL_RAVINE ? nf(b.rav) : "0") + '</dd>' +
+    '<dt>Bâtiments sur versants à ravines (modèle)</dt><dd>' + (P >= SEUIL_RAVINE || niv >= 2 ? nf(b.rav) : "0") + '</dd>' +
     '<dt>Inondation observée</dt><dd>' + NA + '</dd></dl>' +
     '<p class="note">' + esc(pourquoi(b, P, v, niv)) + " Chiffres pour tout le bassin, pas pour ce bâtiment.</p>";
 }
@@ -681,7 +681,7 @@ function renderBasins(res, info) {
       card.innerHTML = "<header><h3>" + b.nom + "</h3></header><p>Prévision " + NA + ".</p>";
     } else {
       var v = impacts(b, P), nivP = vigilance(b, P, v), niv = Math.max(nivP, ENS ? ENS.niveau : 0); maxN = Math.max(maxN, niv); maxP = Math.max(maxP, P);
-      tot.tou += v[1]; tot.hab += v[3]; tot.rav += P >= SEUIL_RAVINE ? b.rav : 0;
+      tot.tou += v[1]; tot.hab += v[3]; tot.rav += P >= SEUIL_RAVINE || niv >= 2 ? b.rav : 0;
       b.poly.setStyle({color: niv ? FOND[niv] : "#00E5FF", fillOpacity: 0});
       b.poly.setTooltipContent(b.code + " · " + NOMS[niv]);
       card.innerHTML = "<header><h3>" + b.nom + '</h3><span class="pill v' + niv + '">' + NOMS[niv] + "</span></header><dl>" +
@@ -689,7 +689,7 @@ function renderBasins(res, info) {
         "<dt>Pluie 72 h (GFS · ECMWF)</dt><dd>" + (g2 !== null ? nf(g2) : "–") + " · " + (e2 !== null ? nf(e2) : "–") + " mm</dd>" +
         "<dt>Bâtiments potentiellement touchés par l'eau</dt><dd>" + nf(v[1]) + "</dd>" +
         "<dt>Habitants exposés à l'inondation</dt><dd>" + nf(v[3]) + "</dd>" +
-        "<dt>Bâtiments sur versants à ravines</dt><dd>" + (P >= SEUIL_RAVINE ? nf(b.rav) : "0") + "</dd></dl>" +
+        "<dt>Bâtiments sur versants à ravines</dt><dd>" + (P >= SEUIL_RAVINE || niv >= 2 ? nf(b.rav) : "0") + "</dd></dl>" +
         '<p class="note">' + esc(niv > nivP ? "Niveau de la ville : " + ENS.raisons.join(" ; ") + ". La prévision seule donnerait : " + NOMS[nivP].toLowerCase() + "." : pourquoi(b, P, v, niv)) + "</p>";
     }
     var btn = document.createElement("button"); btn.className = "btn"; btn.type = "button"; btn.textContent = "Voir sur la carte";
