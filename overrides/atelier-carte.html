@@ -13,7 +13,7 @@
 <meta property="og:title" content="Atelier gratuit en ligne : ta première carte avec QGIS | BEGCED">
 <meta property="og:description" content="Lundi 4 janvier 2027, de 18h à 19h (heure de Kinshasa) : atelier gratuit en ligne pour faire sa première carte avec QGIS. Inscription sur WhatsApp.">
 <meta property="og:url" content="https://begced.com/atelier-carte.html">
-<meta property="og:image" content="https://begced.com/assets/img/pub/atelier-4-janvier.jpg">
+<meta property="og:image" content="https://begced.com/assets/img/pub/atelier-qgis-gratuit.jpg">
 <meta property="og:image:width" content="1080">
 <meta property="og:image:height" content="1350">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Atelier gratuit : ma première carte avec QGIS","startDate":"2027-01-04T18:00:00+01:00","endDate":"2027-01-04T19:00:00+01:00","eventAttendanceMode":"https://schema.org/OnlineEventAttendanceMode","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"VirtualLocation","url":"https://begced.com/atelier-carte.html"},"image":"https://begced.com/assets/img/pub/atelier-4-janvier.jpg","isAccessibleForFree":true,"organizer":{"@type":"Organization","name":"BEGCED","url":"https://begced.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Atelier gratuit : ma première carte avec QGIS","startDate":"2027-01-04T18:00:00+01:00","endDate":"2027-01-04T19:00:00+01:00","eventAttendanceMode":"https://schema.org/OnlineEventAttendanceMode","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"VirtualLocation","url":"https://begced.com/atelier-carte.html"},"image":"https://begced.com/assets/img/pub/atelier-qgis-gratuit.jpg","isAccessibleForFree":true,"performer":{"@type":"Person","name":"Innocent KANDA"},"organizer":{"@type":"Organization","name":"BEGCED","url":"https://begced.com/"}}</script>
 <style>
 .btn-wa { background: #1B7F45; color: #fff; }
 .btn-wa:hover { background: #15673A; color: #fff; }
@@ -60,11 +60,24 @@
 <section class="section">
   <div class="wrap grid g2" style="align-items:center;gap:40px">
     <div class="reveal">
-      <h2>Ce que tu sauras faire</h2>
-      <p>Ouvrir les 26 provinces et les 189 territoires et villes de la RDC, mettre ta zone en couleur, ajouter les rivières, puis exporter une carte avec titre, légende, échelle et flèche du nord.</p>
-      <p>C’est la carte de localisation qu’on demande dans un mémoire ou un rapport.</p>
+      <h2>Le programme</h2>
+      <ol class="etapes">
+        <li><strong>Découvrir l’interface de QGIS</strong> : les couches, les outils et la carte.</li>
+        <li><strong>Importer un fichier Excel</strong> : 88 villes de la RDC, avec leurs coordonnées, deviennent des points sur la carte.</li>
+        <li><strong>Faire la mise en page</strong> : titre, légende, échelle, flèche du nord et sources.</li>
+        <li><strong>Exporter la carte</strong> en image, prête pour ton mémoire ou ton rapport.</li>
+      </ol>
     </div>
-    <figure style="margin:0" class="reveal"><img src="assets/img/pub/carte-modele-rdc.png" alt="Carte de la RDC avec le Sud-Ubangi en vert et les grands cours d’eau" width="1100" height="1100" style="width:100%;height:auto;max-width:460px;display:block;margin:0 auto"><figcaption style="text-align:center;font-size:.92rem;color:var(--muted)">Exemple fait avec les données de l’atelier. © contributeurs OpenStreetMap, geoBoundaries, Natural Earth.</figcaption></figure>
+    <figure style="margin:0" class="reveal"><img src="assets/img/pub/carte-modele-rdc.png" alt="Carte de la RDC avec les chefs-lieux de province en rouge, le Sud-Ubangi en vert et les grands cours d’eau" width="1100" height="1100" style="width:100%;height:auto;max-width:460px;display:block;margin:0 auto"><figcaption style="text-align:center;font-size:.92rem;color:var(--muted)">Exemple fait avec les données de l’atelier. © contributeurs OpenStreetMap, geoBoundaries, Natural Earth.</figcaption></figure>
+  </div>
+</section>
+<section class="section-sm">
+  <div class="wrap" style="max-width:860px;display:flex;flex-wrap:wrap;gap:24px;align-items:center">
+    <img src="assets/img/equipe/innocent-kanda.jpg" alt="Portrait d’Innocent KANDA" width="132" height="132" style="width:132px;height:132px;border-radius:50%;object-fit:cover">
+    <div style="flex:1;min-width:240px">
+      <h2 style="margin:0 0 4px">Ton formateur : Innocent KANDA</h2>
+      <p style="margin:0">Ingénieur, titulaire d’un Master, assistant et doctorant. Directeur général de BEGCED.</p>
+    </div>
   </div>
 </section>
 <section class="section-sm section-alt">
@@ -73,7 +86,7 @@
     <ol class="etapes">
       <li><strong>Un ordinateur</strong> (Windows, Mac ou Linux). Sur téléphone, tu peux suivre, mais pas pratiquer.</li>
       <li><strong>QGIS installé</strong> depuis le site officiel <a href="https://qgis.org/download/" target="_blank" rel="noopener">qgis.org</a>. Le fichier est lourd : télécharge-le quelques jours avant, avec une bonne connexion.</li>
-      <li><strong>Le kit de données</strong> : <a href="assets/docs/kit-atelier-qgis-begced.zip" download>télécharger le kit (1,7 Mo)</a>.</li>
+      <li><strong>Le kit de données</strong> (le fichier Excel et les limites de la RDC) : <a href="assets/docs/kit-atelier-qgis-begced.zip" download>télécharger le kit (1,7 Mo)</a>.</li>
       <li><strong>Google Meet</strong> : le lien arrive sur ton WhatsApp le jour de l’atelier.</li>
     </ol>
   </div>
