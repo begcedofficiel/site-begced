@@ -20,6 +20,7 @@
     { id: "contact", label: "Contact", href: "contact.html" }
   ];
   var NAV_PIED = NAV.concat([
+    { id: "plans-metres-devis", label: "Plans, métrés et devis", href: "plans-metres-devis.html" },
     { id: "methodologie", label: "Notre méthodologie", href: "methodologie.html" },
     { id: "partenariats", label: "Partenariats", href: "partenariats.html" },
     { id: "confidentialite", label: "Politique de confidentialité", href: "confidentialite.html" }
