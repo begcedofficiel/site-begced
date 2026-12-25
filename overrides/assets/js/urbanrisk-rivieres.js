@@ -39,7 +39,7 @@
         return "<tr><td>" + r.nom + "</td><td>" + nb(s.auj) + "</td><td><span class='pill " + s.etat[0] + "'>" + s.etat[1] + "</span></td><td>" + nb(s.pic) + " (" + j + ")</td></tr>";
       }).join("");
       el.innerHTML = "<table class='ur-tab'><thead><tr><th>Rivière</th><th>Aujourd'hui</th><th>Situation</th><th>Maximum prévu, 10 jours</th></tr></thead><tbody>" + lignes +
-        "</tbody></table><p class='note'>Débit simulé par GloFAS (Copernicus), via Open-Meteo : ce n'est pas une mesure sur place. Les petites rivières de la ville (Funa, Lukunga, Kalamu, Lubudi…) montent très vite et ne sont pas suivies ici. Un débit bas ne veut pas dire « sans danger ».</p>";
+        "</tbody></table><p class='note'>Débit simulé par GloFAS (Copernicus), via <a href=\"https://open-meteo.com/\">Open-Meteo</a> : ce n'est pas une mesure sur place. Les petites rivières de la ville (Funa, Lukunga, Kalamu, Lubudi…) montent très vite et ne sont pas suivies ici. Un débit bas ne veut pas dire « sans danger ».</p>";
     })
     .catch(function () { el.innerHTML = "<p class='note'>Débits indisponibles pour le moment.</p>"; });
 })();
