@@ -14,10 +14,10 @@ window.BEGCED_FORMATIONS = [
     icone: "map",
     titre: "QGIS, ArcGIS Pro, Google Earth Engine et autres logiciels SIG",
     description: "Prendre en main les principaux logiciels de SIG (QGIS, ArcGIS Pro, Global Mapper, GRASS GIS, SAGA GIS) et la plateforme Google Earth Engine pour produire, analyser et diffuser des données géographiques.",
-    niveau: "",
+    niveau: "Débutant accepté",
     objectifs: ["Organiser un projet SIG et ses données", "Produire des cartes thématiques de qualité", "Traiter des images satellitaires dans Google Earth Engine"],
     competences: ["Gestion de couches vectorielles et raster", "Mise en page cartographique", "Scripts de base dans Google Earth Engine", "Modèles numériques de terrain et hydrologie (Global Mapper, GRASS, SAGA)"],
-    dates: "", modalites: ""
+    dates: "QGIS débutant : lundi 4 janvier 2027. Autres logiciels : dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "kobocollect",
@@ -27,7 +27,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Concevoir un formulaire XLSForm", "Déployer une enquête et suivre la collecte", "Exporter et contrôler la qualité des données"],
     competences: ["Conception de questionnaires", "Collecte géoréférencée", "Nettoyage et export des données"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "analyse-spatiale-teledetection",
@@ -37,7 +37,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Choisir les données et méthodes adaptées", "Classer l’occupation du sol", "Détecter et cartographier des changements"],
     competences: ["Prétraitement d’images optiques et radar", "Classification et validation", "Analyse de changements"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "r-python-donnees",
@@ -47,7 +47,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Importer, nettoyer et structurer des données", "Réaliser des analyses statistiques reproductibles", "Produire graphiques et cartes par le code"],
     competences: ["Programmation de base en R et Python", "Carnets Jupyter Notebook", "Visualisation et rapports reproductibles"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "gps-google-earth-pro",
@@ -57,7 +57,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Configurer un GPS et enregistrer points et traces", "Transférer et contrôler les données collectées", "Visualiser, mesurer et cartographier dans Google Earth Pro"],
     competences: ["Relevés GPS et GNSS (points, traces, surfaces)", "Formats GPX et KML/KMZ", "Import dans QGIS et ArcGIS"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "drone-photogrammetrie",
@@ -67,7 +67,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Planifier une mission de vol", "Traiter les images avec Agisoft Metashape ou Pix4D", "Exploiter orthophotos et MNT dans un SIG"],
     competences: ["Plan de vol et points de contrôle", "Orthophotos, MNT et nuages de points", "Intégration SIG et calcul de volumes"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "spss-powerbi-sql",
@@ -77,7 +77,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Réaliser des analyses statistiques avec SPSS", "Interroger et organiser des données avec SQL et PostGIS", "Construire des tableaux de bord interactifs dans Power BI"],
     competences: ["Statistiques descriptives et tests", "Requêtes SQL", "Visualisation et tableaux de bord"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "biomasse-carbone-climat",
@@ -87,7 +87,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Organiser un inventaire forestier", "Appliquer des équations allométriques", "Analyser des séries climatiques"],
     competences: ["Calcul de biomasse et de carbone", "Estimation des émissions de CO₂", "Analyse de données climatiques"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "modelisation-3d",
@@ -97,7 +97,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Dessiner des plans techniques avec AutoCAD", "Concevoir routes, plateformes et terrassements avec Civil 3D et Covadis", "Construire une maquette BIM avec Revit ou ArchiCAD"],
     competences: ["Dessin technique 2D (AutoCAD)", "Topographie, profils et cubatures (Civil 3D, Covadis)", "Modélisation 3D et BIM (Revit, ArchiCAD, SketchUp)"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "calcul-structures",
@@ -107,7 +107,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Modéliser une structure et ses charges", "Calculer et dimensionner poteaux, poutres, dalles et fondations", "Produire les plans de ferraillage et notes de calcul"],
     competences: ["Robot Structural Analysis", "ETABS et SAP2000", "Détails et ferraillage (Tekla Structures)"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "gestion-chantier",
@@ -117,7 +117,7 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Planifier les travaux avec MS Project", "Réaliser métrés et devis estimatifs (Excel)", "Suivre l’avancement et les coûts d’un chantier"],
     competences: ["Planning et diagramme de Gantt", "Métrés, devis et bordereaux de prix", "Suivi et rapports de chantier"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   },
   {
     id: "web-applications-ia",
@@ -127,6 +127,6 @@ window.BEGCED_FORMATIONS = [
     niveau: "",
     objectifs: ["Créer une page web simple", "Comprendre l’architecture d’une application", "Découvrir les usages de l’IA (classification, prédiction)"],
     competences: ["HTML, CSS et notions de programmation", "Logique applicative", "Premiers modèles d’apprentissage automatique"],
-    dates: "", modalites: ""
+    dates: "Dès 5 inscrits", modalites: "En salle ou en ligne, 50 $ par module"
   }
 ];

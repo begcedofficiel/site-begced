@@ -114,7 +114,7 @@
         "<div><dt>Niveau</dt><dd>" + (f.niveau ? esc(f.niveau) : acom) + "</dd></div>" +
         "<div><dt>Dates</dt><dd>" + (f.dates ? esc(f.dates) : acom) + "</dd></div>" +
         "<div><dt>Modalités</dt><dd>" + (f.modalites ? esc(f.modalites) : acom) + "</dd></div></dl>" +
-        '<a class="btn btn-outline" href="contact.html?objet=formation&formation=' + encodeURIComponent(f.id) + '">Demander des informations ' + ic("arrow") + "</a>" +
+        '<a class="btn btn-outline" href="#inscription">Réserver ma place ' + ic("arrow") + "</a>" +
         "</article>";
     }).join("");
   });
