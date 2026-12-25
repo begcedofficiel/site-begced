@@ -34,7 +34,7 @@
     g.putImageData(d, 0, 0); return L.imageOverlay(c.toDataURL(), coins, { className: "relief", interactive: false });
   }
   function dessiner() {
-    var V = [null, [247, 178, 103, 95], [224, 69, 43, 165], [122, 12, 12, 200]], F = [null, null, [63, 134, 232, 125], [11, 63, 168, 165]];
+    var V = [null, [247, 178, 103, 95], [224, 69, 43, 120], [122, 12, 12, 210]], F = [null, null, [63, 134, 232, 125], [11, 63, 168, 165]];
     couches.fond = image(function (i) { return F[r.fond[i]]; });
     couches.versant = image(function (i) { return V[r.versant[i]]; });
     couches.ruisseau = image(function (i) { return !r.eau[i] && r.acc[i] >= R.SEUILS.ruisseauKm2 ? (r.acc[i] >= 5 ? [0, 229, 255, 255] : [120, 220, 255, 200]) : null; });
@@ -45,7 +45,7 @@
   function pc(x) { var v = Math.round(x * 100); return (v < 1 && x > 0 ? "< 1" : v) + " %"; }
   function tableau() {
     var l = LIEUX.map(function (q) { return { n: q[0], lat: q[1], lon: q[2], a: R.autour(r, q[1], q[2], 1000) }; }).filter(function (q) { return q.a; });
-    l.sort(function (a, b) { return Math.max(b.a.versant, b.a.fond) - Math.max(a.a.versant, a.a.fond); });
+    l.sort(function (a, b) { return b.a.versant - a.a.versant || b.a.fond - a.a.fond; }); // les éboulements tuent la nuit, sans prévenir : ils passent en premier
     window.UrbanRiskKinshasa.quartiers = l;
     $("#quartiers").innerHTML = "<table class='ur-tab'><thead><tr><th>Quartier</th><th>Versants et ravines</th><th>Fonds inondables</th><th>Pente la plus forte</th></tr></thead><tbody>" +
       l.map(function (q, i) { return "<tr><td><button type='button' class='lieu' data-i='" + i + "'>" + esc(q.n) + "</button></td><td>" + pc(q.a.versant) + "</td><td>" + pc(q.a.fond) + "</td><td>" + Math.round(q.a.penteMax) + "°</td></tr>"; }).join("") + "</tbody></table>";

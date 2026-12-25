@@ -55,7 +55,7 @@
   }
 
   function lienSignalement(lat, lon) {
-    var txt = "Signalement UrbanRisk à Mont-Ngafula (inondation, érosion, caniveau bouché ou cassé, route dégradée, poubelle pleine, dépôt de déchets).\n" +
+    var txt = "Signalement UrbanRisk à Kinshasa (inondation, érosion, caniveau bouché ou cassé, route dégradée, poubelle pleine, dépôt de déchets).\n" +
       "Quartier / avenue : \nCe que je vois : \n" +
       (lat ? "Position : https://www.openstreetmap.org/?mlat=" + lat.toFixed(5) + "&mlon=" + lon.toFixed(5) + "#map=17/" + lat.toFixed(5) + "/" + lon.toFixed(5) + "\n" : "") +
       "Je joins une photo si possible.";

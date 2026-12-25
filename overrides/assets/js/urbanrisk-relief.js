@@ -16,7 +16,7 @@
     penteMoy: 6, penteForte: 10, penteTresForte: 16, // degrés
     piedPas: 4,                 // cellules (≈ 150 m) suivies vers l'aval sous un versant raide
     ruisseauKm2: 0.4,           // surface drainée à partir de laquelle on trace un cours d'eau
-    hautEau: [2, 5, 9],         // m au-dessus du cours d'eau : très exposé, exposé, à surveiller
+    hautEau: [2, 5, 9],         // m au-dessus du cours d'eau (rivière : 3, 6, 9)
     penteMaxEau: 5
   };
 
@@ -109,8 +109,10 @@
     var fond = new Uint8Array(N), grand;
     for (i = 0; i < N; i++) {
       if (eau[i] || pente[i] > SEUILS.penteMaxEau) continue;
-      grand = refAcc[i] >= 5 ? 1.4 : 1; // une grande rivière monte plus haut
-      fond[i] = hand[i] <= SEUILS.hautEau[0] * grand ? 3 : hand[i] <= SEUILS.hautEau[1] * grand ? 2 : hand[i] <= SEUILS.hautEau[2] * grand ? 1 : 0;
+      // Une vraie rivière (5 km² drainés et plus) déborde fort ; ailleurs, en plaine, c'est surtout de l'eau qui stagne
+      grand = refAcc[i] >= 5;
+      fond[i] = grand ? (hand[i] <= 3 ? 3 : hand[i] <= 6 ? 2 : hand[i] <= SEUILS.hautEau[2] ? 1 : 0)
+                      : (hand[i] <= SEUILS.hautEau[0] ? 2 : hand[i] <= SEUILS.hautEau[1] ? 1 : 0);
     }
     return { w: w, h: h, maille: maille, z: z, eau: eau, pente: pente, acc: acc, hand: hand, aval: aval, versant: versant, pied: pied, fond: fond };
   }

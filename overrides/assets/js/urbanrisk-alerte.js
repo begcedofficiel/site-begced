@@ -181,7 +181,7 @@
     var j = new Date(maintenant.getTime() + DECALAGE_H * 3600e3).toISOString().slice(0, 10), raisons = [], n = 0, dernier = null;
     if (j >= SAISON.debut && j <= SAISON.fin) { n = 1; raisons.push("pluies au-dessus de la normale annoncées jusqu'à fin février"); }
     EVENEMENTS.forEach(function (e) { var d = (Date.parse(j) - Date.parse(e)) / 86400e3; if (d >= 0 && d <= MEMOIRE_J) dernier = e; });
-    if (dernier) { n = 2; raisons.unshift("sols gorgés d'eau et pentes fragilisées depuis les pluies du " + libelleJour(dernier)); }
+    if (dernier) { n = 2; raisons.unshift("sols gorgés d'eau et pentes fragilisées depuis les pluies du " + new Date(dernier + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" })); }
     return { niveau: n, memoire: !!dernier, raisons: raisons };
   }
 

@@ -175,8 +175,8 @@ footer{padding:18px 0 28px;font-size:13px;color:var(--muted);border-top:1px soli
         <div class="lg"><span class="sw" style="background:#e0452b;border:0"></span>Raide, ou juste au bord ou au pied</div>
         <div class="lg"><span class="sw" style="background:#f7b267;border:0"></span>Pente à surveiller</div>
         <label><input type="checkbox" id="o-fond" checked><span>Fonds inondables<small>Hauteur au-dessus du cours d'eau</small></span></label>
-        <div class="lg"><span class="sw" style="background:#0b3fa8;border:0"></span>Moins de 2 m environ</div>
-        <div class="lg"><span class="sw" style="background:#3f86e8;border:0"></span>2 à 5 m environ</div>
+        <div class="lg"><span class="sw" style="background:#0b3fa8;border:0"></span>Bord de rivière, moins de 3 m</div>
+        <div class="lg"><span class="sw" style="background:#3f86e8;border:0"></span>Bord de rivière jusqu'à 6 m, ou creux de plaine</div>
         <label><input type="checkbox" id="o-ruisseau" checked><span>Cours d'eau et ravins calculés</span></label>
         <label><input type="checkbox" id="o-pente"><span>Carte des pentes seule</span></label>
         <h3>Fond de carte</h3>
@@ -193,7 +193,7 @@ footer{padding:18px 0 28px;font-size:13px;color:var(--muted);border-top:1px soli
 
   <section class="info">
     <h2>Quartiers : part du terrain exposée</h2>
-    <p>Dans un rayon d'un kilomètre autour du centre du quartier. Ce tableau décrit le relief, pas le nombre de victimes ni l'état des maisons.</p>
+    <p>Dans un rayon d'un kilomètre autour du centre du quartier. Ce tableau décrit le relief, pas le nombre de victimes ni l'état des maisons. Les quartiers à ravines sont en tête.</p>
     <div id="quartiers" class="defile"><p class="note">Calcul en cours…</p></div>
   </section>
 
@@ -214,8 +214,9 @@ footer{padding:18px 0 28px;font-size:13px;color:var(--muted);border-top:1px soli
       <summary>Méthode et limites</summary>
       <p><b>Relief :</b> SRTM 30 m (USGS), via Terrain Tiles (AWS Open Data, Mapzen). Calculé dans votre navigateur sur une maille de 38 m : pente, comblement des cuvettes, sens d'écoulement D8, surface drainée, hauteur au-dessus du cours d'eau le plus proche.</p>
       <p><b>Versants :</b> à surveiller dès 6°, raide dès 10°, très raide dès 16°. Le bord et le pied des pentes raides (environ 150 m vers l'aval) sont classés exposés.</p>
-      <p><b>Fonds inondables :</b> terrain peu pentu, à moins de 2, 5 ou 9 m au-dessus d'un cours d'eau drainant au moins 0,4 km², un peu plus pour les grandes rivières. L'état des caniveaux et des ponts n'est pas pris en compte.</p>
+      <p><b>Fonds inondables :</b> terrain peu pentu, à moins de 3 m (très exposé) ou 6 m (exposé) au-dessus d'une rivière drainant au moins 5 km² ; à moins de 2 m d'un petit cours d'eau, l'eau peut stagner (exposé). L'état des caniveaux et des ponts n'est pas pris en compte.</p>
       <p><b>Vigilance :</b> jaune pendant la période annoncée très pluvieuse, orange pendant 7 jours après une catastrophe, rouge si une nouvelle pluie forte est possible pendant ces 7 jours. La prévision peut faire monter le niveau, jamais le faire baisser.</p>
+      <p><b>Comparaison avec le 23 décembre 2026 :</b> parmi les quatre zones de santé les plus endeuillées, le relief ressort nettement à Binza Météo, à Selembao et à Matadi-Kibala (Mont-Ngafula), mais pas à Binza Ozone. Le relief seul n'explique donc pas tout.</p>
       <p><b>Limites :</b> ces seuils sont des hypothèses de BEGCED, pas encore calibrées sur le terrain. Le relief date de 2000 : les ravines, remblais et constructions récents n'y figurent pas. L'est de Maluku et une partie de la N'sele sont hors de la carte. Une zone sans couleur n'est pas garantie sans danger.</p>
     </details>
   </section>
