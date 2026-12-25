@@ -81,7 +81,7 @@
   }
   map.on("click", function (e) { if (window.UrbanRiskSignalements && window.UrbanRiskSignalements.choixEnCours()) return; $("#results").hidden = true; fiche(e.latlng.lat, e.latlng.lng); });
   window.addEventListener("urbanrisk:vigilance", function (e) { vig = e.detail; if (dernier) fiche.apply(null, dernier); });
-  vig = (window.UrbanRiskVigilance && window.UrbanRiskVigilance.dernier) || null;
+  vig = window.UrbanRiskVigilance ? window.UrbanRiskVigilance.dernier || window.UrbanRiskVigilance.analyser(null) : null; // niveau de base tant que la prévision charge
 
   $("#f-search").addEventListener("submit", function (e) {
     e.preventDefault(); var q = $("#q").value.trim(), box = $("#results"); if (!q) return;
