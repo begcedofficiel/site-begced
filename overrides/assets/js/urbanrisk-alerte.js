@@ -1,5 +1,20 @@
 /*
- * UrbanRisk Mont-Ngafula – vigilance pluie, version 2 (novembre 2026)
+ * UrbanRisk Kinshasa – vigilance pluie, version 3 (décembre 2026)
+ *
+ * Pourquoi la version 3 : dans les nuits du 20 et du 23 décembre 2026, la version 2
+ * n'a rien signalé. Le 23 à 18 h 22, elle donnait 0 % de risque au-dessus de 35 mm ;
+ * 143 mm sont tombés à Binza entre 18 h et 23 h. Baisser les seuils ne suffit pas :
+ * testée sur 47 soirs d'archives, une règle plus sensible sonne 11 soirs, mais ni le
+ * 20 ni le 23. Les modèles mondiaux (mailles de 25 km) ne voient pas ces orages.
+ *
+ * La vigilance ne dépend donc plus seulement de la prévision :
+ *  - SAISON : jamais moins que JAUNE pendant la période annoncée très pluvieuse ;
+ *  - MÉMOIRE : ORANGE pendant 7 jours après une catastrophe (sols gorgés d'eau) ;
+ *    ROUGE si, dans ces 7 jours, la prévision voit au moins 15 % de risque de forte pluie ;
+ *  - PRÉVISION : elle peut faire monter le niveau, jamais le faire descendre.
+ * Seuils non calibrés : hypothèses BEGCED, à valider avec Mettelsat et le terrain.
+ *
+ * ---- Historique : version 2 (novembre 2026)
  * BEGCED – « De la donnée à l'action »
  *
  * Pourquoi cette version :
@@ -30,8 +45,17 @@
     { nom: "Bassin B2 (est)", lat: -4.4759, lon: 15.3841 },
     { nom: "Bassin B3 (ouest)", lat: -4.5164, lon: 15.2097 },
     { nom: "Nord de la commune", lat: -4.40, lon: 15.21 },
-    { nom: "Sud de la commune", lat: -4.58, lon: 15.33 }
+    { nom: "Sud de la commune", lat: -4.58, lon: 15.33 },
+    // Depuis la version 3 : le reste de la ville
+    { nom: "Binza – Ngaliema", lat: -4.36, lon: 15.24 },
+    { nom: "Funa – Makala – Limete", lat: -4.37, lon: 15.31 },
+    { nom: "N'djili – Masina – Kimbanseke", lat: -4.40, lon: 15.41 }
   ];
+  // Période annoncée plus pluvieuse que la normale (bulletin Mettelsat du 9/12/2026 : déc. 2026 à fév. 2027)
+  var SAISON = { debut: "2026-12-09", fin: "2027-02-28" };
+  // À compléter après chaque catastrophe confirmée (jour de fin de l'événement)
+  var EVENEMENTS = ["2026-12-21", "2026-12-24"];
+  var MEMOIRE_J = 7, P_MEMOIRE = 0.15;
   var MODELES = ["ecmwf_ifs025", "gfs025", "icon_seamless"];
   var SEUILS = { jaune: 20, orange: 35, rouge: 50, orange72: 50, rouge72: 80 };
   var P_ALERTE = 0.40;   // part des scénarios nécessaire pour ORANGE / ROUGE
@@ -152,14 +176,26 @@
     return n;
   }
 
+  // Niveau de base, indépendant de la prévision
+  function base(maintenant) {
+    var j = new Date(maintenant.getTime() + DECALAGE_H * 3600e3).toISOString().slice(0, 10), raisons = [], n = 0, dernier = null;
+    if (j >= SAISON.debut && j <= SAISON.fin) { n = 1; raisons.push("pluies au-dessus de la normale annoncées jusqu'à fin février"); }
+    EVENEMENTS.forEach(function (e) { var d = (Date.parse(j) - Date.parse(e)) / 86400e3; if (d >= 0 && d <= MEMOIRE_J) dernier = e; });
+    if (dernier) { n = 2; raisons.unshift("sols gorgés d'eau et pentes fragilisées depuis les pluies du " + libelleJour(dernier)); }
+    return { niveau: n, memoire: !!dernier, raisons: raisons };
+  }
+
   function analyser(liste, maintenant) {
+    var b = base(maintenant || new Date());
+    if (!liste) return { niveau: b.niveau, plancher: b.niveau, raisons: b.raisons, points: [], jours: [] };
     var points = liste.map(function (d, i) {
       var a = analyserPoint(d, maintenant || new Date());
       a.nom = PTS[i].nom;
       a.niveau = niveauPoint(a);
       return a;
     });
-    var niveau = points.reduce(function (m, p) { return Math.max(m, p.niveau); }, 0);
+    var prevision = points.reduce(function (m, p) { return Math.max(m, p.niveau); }, 0);
+    var niveau = Math.max(prevision, b.niveau);
     // Tableau communal : pour chaque jour, la probabilité la plus forte parmi les 5 points
     var jours = points[0].jours.map(function (j, k) {
       var c = { jour: j.jour, p20: 0, p35: 0, p50: 0, mediane: 0, haut: 0 };
@@ -169,41 +205,41 @@
       });
       return c;
     });
-    return { niveau: niveau, points: points, jours: jours };
+    var proche = jours.slice(0, 2).some(function (j) { return j.p20 >= P_MEMOIRE; });
+    if (b.memoire && proche) { niveau = 3; b.raisons.unshift("nouvelle pluie forte possible dans les 48 h"); }
+    else if (prevision > b.niveau) b.raisons.unshift("pluie forte prévue par les modèles");
+    return { niveau: niveau, plancher: b.niveau, prevision: prevision, raisons: b.raisons, points: points, jours: jours };
   }
 
   function libelleJour(iso) {
     var d = new Date(iso + "T12:00:00Z");
     return JOURS[d.getUTCDay()] + " " + d.getUTCDate();
   }
-  function pct(x) { return Math.round(x * 100) + " %"; }
+  // Un petit pourcentage ne veut pas dire « sans danger » : on ne l'affiche pas comme un zéro
+  function pct(x) { return x < 0.1 ? "non détecté" : Math.round(x * 100) + " %"; }
 
-  function phraseRisque(j) {
-    if (j.p50 >= 0.2) return "risque d'orage très fort " + pct(j.p50);
-    if (j.p35 >= 0.2) return "risque d'orage fort " + pct(j.p35);
-    if (j.p20 >= 0.2) return "risque d'averse orageuse " + pct(j.p20);
-    return "pluie forte peu probable";
-  }
+  var CONSIGNES = ["",
+    "Près d'une ravine, au pied d'une pente ou au bord d'une rivière : décidez dès maintenant où aller si la pluie devient forte.",
+    "Près d'une ravine, au pied d'une pente ou au bord d'une rivière : dormez ailleurs si vous le pouvez, et partez dès que la pluie devient forte.",
+    "Près d'une ravine, au pied d'une pente ou au bord d'une rivière : ne passez pas la nuit chez vous si vous pouvez aller ailleurs."];
 
-  function afficherBandeau(r, secours) {
+  function afficherBandeau(r) {
     var el = document.getElementById("ur-alerte");
     if (!el) return;
-    if (r.niveau < 2) { el.innerHTML = ""; el.style.display = "none"; return; }
-    var jour = r.jours.slice().sort(function (a, b) { return b.p35 - a.p35; })[0];
-    var zones = r.points.filter(function (p) { return p.niveau >= 2; }).map(function (p) { return p.nom; });
-    var surPage = /diagnostic-parcelle/.test(location.pathname);
-    el.style.cssText = "display:block;background:" + COULEURS[r.niveau] +
-      ";color:#fff;padding:10px 16px;font:600 15px/1.4 system-ui,sans-serif;text-align:center";
-    el.innerHTML = "⚠️ Vigilance expérimentale " + NOMS[r.niveau].toUpperCase() +
-      " – Mont-Ngafula · " + libelleJour(jour.jour) + " : " + phraseRisque(jour) +
-      " (" + Math.round(jour.mediane) + " à " + Math.round(jour.haut) + " mm selon les scénarios) · " +
-      (zones.length === PTS.length ? "toute la commune" : zones.join(", ")) + (secours ? " · méthode de secours" : "") +
-      (surPage ? "" : " · <a href='" + LIEN + "' style='color:inherit;text-decoration:underline'>Voir la carte UrbanRisk</a>");
+    if (r.niveau < 1) { el.innerHTML = ""; el.style.display = "none"; return; }
+    var surPage = /urbanrisk-kinshasa/.test(location.pathname);
+    el.style.cssText = "display:block;background:" + COULEURS[r.niveau] + ";color:" + (r.niveau === 3 ? "#fff" : "#1b1300") +
+      ";padding:12px 16px;border-radius:10px;font:500 15px/1.45 system-ui,sans-serif;margin-bottom:10px";
+    el.setAttribute("role", "status");
+    el.innerHTML = "<b>Vigilance " + NOMS[r.niveau].toLowerCase() + " à Kinshasa</b> : " + r.raisons.join(" ; ") + ".<br>" + CONSIGNES[r.niveau] +
+      "<br><small>Information BEGCED expérimentale, non officielle. Suivez Mettelsat et la Protection civile.</small>" +
+      (surPage ? "" : " <a href='/urbanrisk-kinshasa.html' style='color:inherit;font-weight:700'>Voir la carte de Kinshasa</a>");
   }
 
   function afficherTableau(r, secours) {
     var el = document.getElementById("ur-previsions");
     if (!el) return;
+    if (!r.jours.length) { el.innerHTML = "<p>Prévision indisponible pour le moment. La vigilance ci-dessus reste valable : elle ne dépend pas seulement de la prévision.</p>"; return; }
     var lignes = r.jours.map(function (j) {
       return "<tr><td>" + libelleJour(j.jour) + "</td><td>" + pct(j.p20) + "</td><td>" + pct(j.p35) +
         "</td><td>" + pct(j.p50) + "</td><td>" + Math.round(j.mediane) + " – " + Math.round(j.haut) + " mm</td></tr>";
@@ -213,17 +249,19 @@
       "<thead><tr><th style='text-align:left'>Jour</th><th>≥ 20 mm</th><th>≥ 35 mm</th><th>≥ 50 mm</th><th>Pluie probable</th></tr></thead>" +
       "<tbody>" + lignes + "</tbody></table>" +
       "<p style='font-size:13px;opacity:.8;margin-top:8px'>Probabilité que la pluie de la journée dépasse le seuil, " +
-      "sur le point le plus exposé de la commune. " +
+      "sur le point le plus exposé de la ville. " +
+      "<b>« Non détecté » ne veut pas dire « sans danger » :</b> le 23 décembre 2026, ces modèles ne voyaient aucun risque au-dessus de 35 mm, " +
+      "et 143 mm sont tombés à Binza en cinq heures. " +
       (secours ? "Prévisions d'ensemble indisponibles : méthode de secours (2 modèles), moins fiable. "
                : "Calculée sur environ 120 scénarios (ECMWF, GFS, ICON). ") +
-      "Les orages de Kinshasa sont locaux : un même jour, il peut pleuvoir fort à Kimwenza et rester sec à Kindele. " +
+      "Les orages de Kinshasa sont locaux : un même jour, il peut pleuvoir fort à Binza et rester sec à Masina. " +
       "Information expérimentale BEGCED, non officielle. Alertes officielles : Mettelsat et Protection civile.</p>";
   }
 
   // Affiche, puis partage le résultat avec la carte (bassins B1, B2, B3 = points 1 à 3)
   function publier(r, secours) {
     r.secours = secours;
-    afficherBandeau(r, secours); afficherTableau(r, secours);
+    afficherBandeau(r); afficherTableau(r, secours);
     window.UrbanRiskVigilance.dernier = r;
     try { window.dispatchEvent(new CustomEvent("urbanrisk:vigilance", { detail: r })); } catch (e) { /* ancien navigateur */ }
   }
@@ -236,13 +274,13 @@
         fetch(urlSecours())
           .then(function (r) { if (!r.ok) throw 0; return r.json(); })
           .then(function (j) { var r = analyser(Array.isArray(j) ? j : [j]); publier(r, true); })
-          .catch(function () { /* service indisponible : aucun bandeau, aucune fausse alerte */ });
+          .catch(function () { publier(analyser(null), true); }); // la vigilance de base reste affichée
       });
   }
 
   // Exposé pour les tests et pour la tâche de vigilance
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { analyser: analyser, analyserPoint: analyserPoint, niveauPoint: niveauPoint, urlEnsemble: urlEnsemble };
+    module.exports = { base: base, analyser: analyser, analyserPoint: analyserPoint, niveauPoint: niveauPoint, urlEnsemble: urlEnsemble };
   } else {
     window.UrbanRiskVigilance = { analyser: analyser, relancer: lancer };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lancer);

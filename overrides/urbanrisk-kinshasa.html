@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UrbanRisk Kinshasa – ravines, inondations et vigilance | BEGCED</title>
+<meta name="description" content="Carte de Kinshasa : versants à ravines, fonds inondables, bassins versants et vigilance pluie. Touchez votre quartier pour connaître son exposition. Service public et gratuit de BEGCED, non officiel.">
+<meta name="theme-color" content="#0A2A66">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/logo/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/logo/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --surface-2:#EEF3FA; --line:#D7DFEA;
+  --ink:#0E1B33; --muted:#55627A; --navy:#0A2A66; --accent:#1F5BC4; --accent-soft:#E3ECFB; --on-accent:#FFFFFF;
+  --green:#2E7D22; --green-soft:#E6F4E1; --amber:#9A5B00; --amber-soft:#FFF1D9; --red:#B3261E; --red-soft:#FDE7E5;
+  --shadow:0 6px 24px rgba(10,42,102,.18);
+  --f-head:"Manrope","Segoe UI",system-ui,sans-serif; --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1220; --surface:#121B2E; --surface-2:#18233A; --line:#2A3752; --ink:#E8EEF8; --muted:#A5B1C6; --navy:#9DBBF2; --accent:#7EA8F0; --accent-soft:#1C2C4C; --on-accent:#0B1220;
+  --green:#7CCB6A; --green-soft:#17301A; --amber:#F2B45A; --amber-soft:#3A2A10; --red:#F28B82; --red-soft:#3D1A18; --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1220; --surface:#121B2E; --surface-2:#18233A; --line:#2A3752; --ink:#E8EEF8; --muted:#A5B1C6; --navy:#9DBBF2; --accent:#7EA8F0; --accent-soft:#1C2C4C; --on-accent:#0B1220;
+  --green:#7CCB6A; --green-soft:#17301A; --amber:#F2B45A; --amber-soft:#3A2A10; --red:#F28B82; --red-soft:#3D1A18; --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.5}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* En-tête */
+.top{display:flex;align-items:center;gap:12px;padding-block:12px}
+.top img{width:40px;height:40px;border-radius:8px;flex:none}
+.top h1{font-size:20px;color:var(--navy);line-height:1.2}
+.top p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.top .back{margin-left:auto;font-size:14px;white-space:nowrap}
+
+/* Barre d'outils */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:10px}
+.search{flex:1 1 320px;display:flex;min-width:0;position:relative}
+.search input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:var(--surface)}
+.search button{height:44px;padding:0 16px;border:0;border-radius:0 10px 10px 0;background:var(--accent);color:var(--on-accent);font-weight:700;cursor:pointer}
+.btn{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.results{position:absolute;top:48px;left:0;right:0;z-index:1200;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);max-height:320px;overflow:auto;padding:4px}
+.results button{display:block;width:100%;text-align:left;padding:9px 10px;border:0;background:none;border-radius:8px;cursor:pointer}
+.results button:hover,.results button:focus-visible{background:var(--accent-soft)}
+.results small{display:block;color:var(--muted)}
+.results p{margin:8px 10px;color:var(--muted);font-size:14px}
+
+/* Carte */
+.mapbox{position:relative;height:min(78vh,820px);min-height:440px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#1b2433}
+#map{position:absolute;inset:0}
+.leaflet-container{font-family:var(--f-body)}
+.leaflet-control-attribution{font-size:11px}
+
+/* Panneau des couches */
+.layers{position:absolute;top:10px;right:10px;z-index:1000;width:250px;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);font-size:14px}
+.layers summary{list-style:none;cursor:pointer;padding:10px 12px;font-weight:700;font-family:var(--f-head);display:flex;justify-content:space-between;align-items:center}
+.layers summary::-webkit-details-marker{display:none}
+.layers summary::after{content:"▾";color:var(--muted)}
+.layers[open] summary::after{content:"▴"}
+.layers .in{padding:0 12px 12px;max-height:calc(min(78vh,820px) - 70px);overflow:auto}
+.layers h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:8px 0 4px}
+.layers label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer;line-height:1.3}
+.layers label small{display:block;color:var(--muted);font-size:12px}
+.layers input{margin-top:2px;accent-color:var(--accent)}
+.lg{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}
+.sw{width:18px;height:12px;border-radius:3px;flex:none;border:1.5px solid #0A2A66}
+
+/* Fiche d'information */
+.card{position:absolute;z-index:1100;left:10px;top:10px;width:360px;max-height:calc(100% - 20px);overflow:auto;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);padding:14px 14px 12px}
+.card[hidden]{display:none}
+.card .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:8px;background:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.card h2{font-size:17px;padding-right:36px}
+.card .sub{margin:2px 0 8px;color:var(--muted);font-size:14px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 4px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:14px}
+.card dt{color:var(--muted)}
+.card dd{margin:0;font-variant-numeric:tabular-nums}
+.card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.card .acts .btn{height:36px;font-size:13.5px;padding:0 10px;text-decoration:none;color:inherit}
+.rain{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rain th,.rain td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+.rain th:first-child,.rain td:first-child{text-align:left}
+.rain th{font-weight:600;color:var(--muted);font-size:12.5px}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.na{color:var(--muted);font-style:italic}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700}
+.v0{background:var(--surface-2);color:var(--muted)} .v1{background:#FFF6C2;color:#6B5800} .v2{background:var(--amber-soft);color:var(--amber)} .v3{background:var(--red-soft);color:var(--red)}
+.load{color:var(--muted);font-size:14px}
+
+/* Indicateurs et bassins */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--f-head);font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi span{font-size:13.5px;color:var(--muted)}
+.basins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.basin{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.basin header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.basin h3{font-size:16px}
+.basin dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0;font-size:14px}
+.basin dt{color:var(--muted)} .basin dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.basin button{margin-top:8px}
+section.info{padding-block:18px}
+section.info h2{font-size:19px;color:var(--navy);margin-bottom:4px}
+section.info p{margin:6px 0;max-width:80ch}
+details.more{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px}
+details.more summary{cursor:pointer;font-weight:700}
+details.more li,details.more p{font-size:14.5px;max-width:90ch}
+footer{padding:18px 0 28px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3000;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;max-width:calc(100vw - 32px)}
+
+@media (max-width:760px){
+  .top h1{font-size:17px} .top p{display:none} .top img{width:34px;height:34px}
+  .mapbox{height:72vh;min-height:420px;border-radius:12px;margin-inline:-6px}
+  .layers{width:auto;max-width:calc(100% - 20px)}
+  .layers:not([open]){width:auto}
+  .card{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:52%}
+  .bar .btn span{display:none}
+}
+
+.ur-tab{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.ur-tab th,.ur-tab td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.ur-tab th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.ur-tab td:not(:first-child),.ur-tab th:not(:first-child){text-align:center}
+.ur-pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+.leaflet-image-layer.relief{image-rendering:pixelated}
+.etat{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1050;background:var(--surface);border-radius:10px;box-shadow:var(--shadow);padding:8px 14px;font-size:14px;font-weight:600}
+.etat[hidden]{display:none}
+.verdict{border-radius:10px;padding:10px 12px;margin:8px 0;font-weight:600}
+.n0{background:var(--green-soft);color:var(--green)} .n1{background:#FFF6C2;color:#5c4b00} .n2{background:var(--amber-soft);color:var(--amber)} .n3{background:var(--red-soft);color:var(--red)}
+.defile{overflow-x:auto}
+.lieu{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:8px 0;text-align:left;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="assets/img/logo/logo-embleme-160.jpg" alt="BEGCED">
+    <div>
+      <h1>UrbanRisk Kinshasa</h1>
+      <p>Ravines, fonds inondables et vigilance pluie · service public et gratuit de BEGCED</p>
+    </div>
+    <a class="back" href="/diagnostic-parcelle">Mont-Ngafula en détail</a>
+  </header>
+
+  <div id="ur-alerte"></div>
+
+  <div class="bar">
+    <form class="search" id="f-search" role="search" autocomplete="off">
+      <input id="q" type="search" placeholder="Quartier, avenue, école… ou GPS (-4.36, 15.24)" aria-label="Rechercher un lieu à Kinshasa">
+      <button type="submit">Chercher</button>
+      <div class="results" id="results" hidden></div>
+    </form>
+    <button class="btn" type="button" id="b-locate">📍 Ma position</button>
+  </div>
+
+  <div class="mapbox">
+    <div id="map" role="application" aria-label="Carte des risques de Kinshasa"></div>
+    <div class="etat" id="etat" role="status">Lecture du relief… 0 %</div>
+    <details class="layers" id="layers" open>
+      <summary>Couches et légende</summary>
+      <div class="in">
+        <label><input type="checkbox" id="o-versant" checked><span>Versants et ravines<small>Risque d'éboulement et de glissement</small></span></label>
+        <div class="lg"><span class="sw" style="background:#7a0c0c;border:0"></span>Très raide (16° et plus)</div>
+        <div class="lg"><span class="sw" style="background:#e0452b;border:0"></span>Raide, ou juste au bord ou au pied</div>
+        <div class="lg"><span class="sw" style="background:#f7b267;border:0"></span>Pente à surveiller</div>
+        <label><input type="checkbox" id="o-fond" checked><span>Fonds inondables<small>Hauteur au-dessus du cours d'eau</small></span></label>
+        <div class="lg"><span class="sw" style="background:#0b3fa8;border:0"></span>Moins de 2 m environ</div>
+        <div class="lg"><span class="sw" style="background:#3f86e8;border:0"></span>2 à 5 m environ</div>
+        <label><input type="checkbox" id="o-ruisseau" checked><span>Cours d'eau et ravins calculés</span></label>
+        <label><input type="checkbox" id="o-pente"><span>Carte des pentes seule</span></label>
+        <h3>Fond de carte</h3>
+        <label><input type="radio" name="base" value="sat" checked><span>Satellite</span></label>
+        <label><input type="radio" name="base" value="osm"><span>Plan des rues</span></label>
+        <p class="note">Relief à 30 m : une petite ravine récente peut manquer. Touchez la carte pour la fiche d'un lieu et son bassin versant.</p>
+      </div>
+    </details>
+    <article class="card" id="card" hidden aria-live="polite">
+      <button class="x" type="button" id="card-x" aria-label="Fermer la fiche">×</button>
+      <div id="card-body"></div>
+    </article>
+  </div>
+
+  <section class="info">
+    <h2>Quartiers : part du terrain exposée</h2>
+    <p>Dans un rayon d'un kilomètre autour du centre du quartier. Ce tableau décrit le relief, pas le nombre de victimes ni l'état des maisons.</p>
+    <div id="quartiers" class="defile"><p class="note">Calcul en cours…</p></div>
+  </section>
+
+  <section class="info">
+    <h2>Pluie vue par les modèles</h2>
+    <div id="ur-previsions"><p class="note">Lecture des prévisions…</p></div>
+  </section>
+
+  <section class="info">
+    <h2>Que faire</h2>
+    <ul class="pts">
+      <li><b>Avant la pluie :</b> choisissez où dormir si vous vivez près d'une ravine, au pied d'une pente ou au bord d'une rivière. Partez avant la nuit.</li>
+      <li><b>Fissure nouvelle, mur qui penche, sol qui glisse :</b> sortez tout de suite et prévenez vos voisins.</li>
+      <li><b>Pendant la pluie :</b> ne traversez jamais l'eau qui court. Éloignez-vous des murs, des ravines et des câbles électriques.</li>
+      <li><b>Après :</b> ne revenez pas dormir sous une pente fragilisée. Ne buvez pas l'eau d'un puits inondé sans la traiter.</li>
+    </ul>
+    <details class="more">
+      <summary>Méthode et limites</summary>
+      <p><b>Relief :</b> SRTM 30 m (USGS), via Terrain Tiles (AWS Open Data, Mapzen). Calculé dans votre navigateur sur une maille de 38 m : pente, comblement des cuvettes, sens d'écoulement D8, surface drainée, hauteur au-dessus du cours d'eau le plus proche.</p>
+      <p><b>Versants :</b> à surveiller dès 6°, raide dès 10°, très raide dès 16°. Le bord et le pied des pentes raides (environ 150 m vers l'aval) sont classés exposés.</p>
+      <p><b>Fonds inondables :</b> terrain peu pentu, à moins de 2, 5 ou 9 m au-dessus d'un cours d'eau drainant au moins 0,4 km², un peu plus pour les grandes rivières. L'état des caniveaux et des ponts n'est pas pris en compte.</p>
+      <p><b>Vigilance :</b> jaune pendant la période annoncée très pluvieuse, orange pendant 7 jours après une catastrophe, rouge si une nouvelle pluie forte est possible pendant ces 7 jours. La prévision peut faire monter le niveau, jamais le faire baisser.</p>
+      <p><b>Limites :</b> ces seuils sont des hypothèses de BEGCED, pas encore calibrées sur le terrain. Le relief date de 2000 : les ravines, remblais et constructions récents n'y figurent pas. L'est de Maluku et une partie de la N'sele sont hors de la carte. Une zone sans couleur n'est pas garantie sans danger.</p>
+    </details>
+  </section>
+
+  <footer>© 2026 BEGCED · UrbanRisk, « De la donnée à l'action ». Information publique et gratuite, à titre indicatif : ni alerte officielle, ni carte réglementaire. Contact : <a href="/contact">begced.com/contact</a>.</footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/js/urbanrisk-relief.js"></script>
+<script src="assets/js/urbanrisk-alerte.js"></script>
+<script src="assets/js/urbanrisk-kinshasa.js"></script>
+<script src="assets/js/urbanrisk-direct.js"></script>
+<script src="assets/js/urbanrisk-signalements.js"></script>
+</body>
+</html>

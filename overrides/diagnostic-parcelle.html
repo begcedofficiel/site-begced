@@ -156,7 +156,7 @@ footer{padding:18px 0 28px;font-size:13px;color:var(--muted);border-top:1px soli
       <h1>UrbanRisk Mont-Ngafula</h1>
       <p>Carte satellite réelle, suivi des inondations et de l'érosion, pluie prévue sur 72 h · service public et gratuit de BEGCED</p>
     </div>
-    <a class="back" href="/projets">← Projets BEGCED</a>
+    <a class="back" href="/urbanrisk-kinshasa">Toute la ville de Kinshasa</a>
   </header>
 
   <div id="ur-alerte"></div>
@@ -252,7 +252,7 @@ footer{padding:18px 0 28px;font-size:13px;color:var(--muted);border-top:1px soli
     <p id="maj" class="note">Lecture de la prévision en cours…</p>
     <div class="kpis" id="kpis"></div>
     <div class="basins" id="basins"></div>
-    <h3 style="margin-top:18px">Risque d'orage jour par jour (toute la commune)</h3>
+    <h3 style="margin-top:18px">Risque d'orage jour par jour (toute la ville)</h3>
     <div id="ur-previsions"><p class="note">Lecture des prévisions d'ensemble…</p></div>
 
     <details class="more">
@@ -268,6 +268,7 @@ footer{padding:18px 0 28px;font-size:13px;color:var(--muted);border-top:1px soli
       <summary>Méthode, sources et limites</summary>
       <p><b>Pluie :</b> prévisions horaires des modèles NOAA GFS et ECMWF IFS (0,25°, environ 25 km) via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0), relues à chaque visite. Les cumuls sur 24, 48 et 72 h partent de l'heure de consultation. Depuis le 4 novembre 2026, la vigilance utilise les <b>prévisions d'ensemble</b> : environ 120 scénarios (ECMWF 51, GFS 31, ICON 40, chaque modèle compte pour un tiers). La pluie retenue sur 72 h est celle que 4 scénarios sur 10 dépassent, et le tableau donne pour chaque jour la probabilité de dépasser 20, 35 et 50 mm. Auparavant, le modèle le plus pluvieux était retenu : cela annonçait de la pluie des jours où il n'a pas plu. Ces modèles lissent les orages locaux : un même jour, un quartier peut recevoir une forte pluie et le voisin rester sec.</p>
       <p><b>Météo en direct :</b> nuages et orages Meteosat (© EUMETSAT, toutes les 15 min) et pluie estimée par satellite NASA GPM IMERG (toutes les 30 min, 4 à 6 h de retard), à activer sur la carte. Les satellites montrent les nuages et la pluie, pas les véhicules ni les personnes.</p>
+      <p><b>Depuis le 25 décembre 2026 :</b> la vigilance ne descend plus en dessous du niveau de saison (jaune) ni du niveau « après catastrophe » (orange pendant 7 jours), car les modèles n'ont pas vu les pluies meurtrières des 20 et 23 décembre.</p>
       <p><b>Vigilance expérimentale :</b> jaune dès 20 mm, orange dès 50 mm, rouge dès 80 mm en 72 h, avec un niveau de plus quand le bassin compte beaucoup d'enjeux exposés. Ces seuils sont des hypothèses BEGCED non calibrées, à valider avec des relevés de terrain et les autorités. Ce n'est pas un système officiel d'alerte.</p>
       <p><b>Bassins pilotes :</b> B1 (centre, 7,5 km²), B2 (est, 10,4 km²) et B3 (ouest, 11,0 km²), délimités par BEGCED à partir de MERIT Hydro. Les impacts viennent du modèle UrbanRisk (Google Earth Engine, 27/10/2026) calculé pour 50, 100 et 150 mm, puis interpolés selon la pluie prévue. Bâtiments : Google Open Buildings v3 (images jusqu'en 2023) ; habitants : WorldPop 2020. Ailleurs dans la commune, aucun modèle d'inondation n'est encore publié.</p>
       <p><b>Images d'archives (avant / après) :</b> Esri World Imagery Wayback, versions successives de l'imagerie mondiale d'Esri. Prises de vue au centre de la commune : WorldView-1 (31/03/2010), WorldView-2 (03/04/2014), WorldView-3 (27/04/2017), WorldView-4 (23/08/2018), GeoEye-1 (04/05/2022 et 13/05/2023), WorldView-2 (15/02/2025), résolution 0,3 à 0,5 m. Les dates peuvent varier d'un secteur à l'autre ; la fiche indique la date exacte au point touché. Ce sont des images réelles, sans retouche par BEGCED.</p>
@@ -679,7 +680,7 @@ function renderBasins(res, info) {
       b.poly.setStyle({color: "#00E5FF", fillOpacity: 0});
       card.innerHTML = "<header><h3>" + b.nom + "</h3></header><p>Prévision " + NA + ".</p>";
     } else {
-      var v = impacts(b, P), niv = vigilance(b, P, v); maxN = Math.max(maxN, niv); maxP = Math.max(maxP, P);
+      var v = impacts(b, P), nivP = vigilance(b, P, v), niv = Math.max(nivP, ENS ? ENS.niveau : 0); maxN = Math.max(maxN, niv); maxP = Math.max(maxP, P);
       tot.tou += v[1]; tot.hab += v[3]; tot.rav += P >= SEUIL_RAVINE ? b.rav : 0;
       b.poly.setStyle({color: niv ? FOND[niv] : "#00E5FF", fillOpacity: 0});
       b.poly.setTooltipContent(b.code + " · " + NOMS[niv]);
@@ -689,7 +690,7 @@ function renderBasins(res, info) {
         "<dt>Bâtiments potentiellement touchés par l'eau</dt><dd>" + nf(v[1]) + "</dd>" +
         "<dt>Habitants exposés à l'inondation</dt><dd>" + nf(v[3]) + "</dd>" +
         "<dt>Bâtiments sur versants à ravines</dt><dd>" + (P >= SEUIL_RAVINE ? nf(b.rav) : "0") + "</dd></dl>" +
-        '<p class="note">' + esc(pourquoi(b, P, v, niv)) + "</p>";
+        '<p class="note">' + esc(niv > nivP ? "Niveau de la ville : " + ENS.raisons.join(" ; ") + ". La prévision seule donnerait : " + NOMS[nivP].toLowerCase() + "." : pourquoi(b, P, v, niv)) + "</p>";
     }
     var btn = document.createElement("button"); btn.className = "btn"; btn.type = "button"; btn.textContent = "Voir sur la carte";
     btn.addEventListener("click", function () { $("#o-basins").checked = true; basinLayer.addTo(map); map.flyToBounds(b.poly.getBounds(), {padding: [30, 30], duration: 0.8}); window.scrollTo({top: $(".mapbox").offsetTop - 10, behavior: "smooth"}); });
@@ -706,7 +707,7 @@ function renderBasins(res, info) {
 var ENS = (window.UrbanRiskVigilance && window.UrbanRiskVigilance.dernier) || null, RES = null;
 function infoMaj() {
   var ok = (RES || []).some(Boolean);
-  if (!ok && !ENS) return "Prévision indisponible pour le moment : le service météo ne répond pas. Aucune vigilance n'est affichée.";
+  if (!ok && !ENS) return "Prévision indisponible pour le moment : le service météo ne répond pas. La vigilance de saison reste affichée en haut de page.";
   return "Prévision lue le " + new Date().toLocaleString("fr-FR", {timeZone: "Africa/Kinshasa", dateStyle: "short", timeStyle: "short"}) +
     " (heure de Kinshasa) pour les 72 prochaines heures. " +
     (ENS && !ENS.secours ? "Vigilance calculée sur environ 120 scénarios (ECMWF, GFS, ICON) : pluie que 4 scénarios sur 10 dépassent."
